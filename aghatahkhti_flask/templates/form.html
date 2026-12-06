@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}{% if mode=='register' %}ثبت‌نام شاگرد{% else %}ورود اعضا و مدیریت{% endif %} | آکادمی کشتی آقا تختی{% endblock %}
+{% block meta_description %}ورود و ثبت‌نام اعضای آکادمی کشتی آقا تختی در شهر جدید مهستان، استان البرز.{% endblock %}
+{% block content %}
+<main class="panel narrow">
+  <a href="{{url_for('home')}}" class="back">← بازگشت به صفحه اصلی</a>
+
+  {% if mode=='register' %}
+  <h1>ثبت‌نام شاگرد</h1>
+  <p class="muted">اطلاعات خود را با دقت وارد کنید.</p>
+  <form method="post" class="stack password-policy-form" data-validate="register" novalidate>
+    <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+    <label>نام<input name="first_name" autocomplete="given-name" required></label>
+    <label>نام خانوادگی<input name="last_name" autocomplete="family-name" required></label>
+    <label>شماره موبایل<input name="phone" inputmode="tel" autocomplete="tel" required></label>
+    <label>رمز عبور<input id="register-password" type="password" name="password" autocomplete="new-password" required></label>
+    <ul class="password-rules" aria-live="polite">
+      <li class="is-invalid" data-password-rule="letter">استفاده از حروف انگلیسی (A-Z)</li>
+      <li class="is-invalid" data-password-rule="symbol">استفاده از حداقل یک کاراکتر ویژه (!@#$%&amp;*)</li>
+      <li class="is-invalid" data-password-rule="length">حداقل ۸ نویسه</li>
+    </ul>
+    <label class="checkline"><input type="checkbox" name="consent" required> قوانین و رضایت را می‌پذیرم. برای افراد زیر ۱۸ سال، رضایت ولی لازم است.</label>
+    <p class="client-error" role="alert" aria-live="polite"></p>
+    <button class="gold-btn" id="register-submit" type="submit" disabled>ایجاد حساب</button>
+  </form>
+  <div class="links"><a href="{{url_for('login')}}">قبلاً حساب دارم؛ ورود</a></div>
+
+  {% else %}
+  <h1>ورود اعضا و مدیریت</h1>
+  <p class="muted">اگر شماره و رمز متعلق به حساب مدیریت باشد، مستقیماً وارد پنل مدیریت می‌شوید.</p>
+  <form method="post" class="stack" data-validate="login" novalidate>
+    <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+    <label>شماره موبایل<input name="phone" inputmode="tel" autocomplete="username" required></label>
+    <label>رمز عبور<input type="password" name="password" autocomplete="current-password" required></label>
+    <p class="client-error" role="alert" aria-live="polite"></p>
+    <button class="gold-btn" type="submit">ورود</button>
+  </form>
+  <div class="links"><a href="{{url_for('register')}}">ساخت حساب شاگرد</a></div>
+  {% endif %}
+</main>
+<style>
+.password-rules{list-style:none;padding:0;margin:-.35rem 0 .4rem;font-size:.88rem}
+.password-rules li{margin:.22rem 0}
+.password-rules li::before{display:inline-block;width:1.35rem;font-weight:700}
+.password-rules li.is-invalid{color:#b42318}
+.password-rules li.is-invalid::before{content:'×'}
+.password-rules li.is-valid{color:#16803c;font-weight:600}
+.password-rules li.is-valid::before{content:'✓'}
+.password-policy-form button:disabled{opacity:.55;cursor:not-allowed}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('form[data-validate]').forEach(function (form) {
+    const field = (name) => form.querySelector('[name="' + name + '"]');
+    const error = form.querySelector('.client-error');
+    const isRegister = form.dataset.validate === 'register';
+    const password = isRegister ? field('password') : null;
+    const submitButton = isRegister ? form.querySelector('#register-submit') : null;
+    let passwordValid = !isRegister;
+
+    function updatePasswordRules() {
+      if (!isRegister) return;
+      const value = password.value;
+      const checks = {
+        letter: /[A-Za-z]/.test(value),
+        symbol: /[!@#$%&*]/.test(value),
+        length: Array.from(value).length >= 8
+      };
+      Object.keys(checks).forEach(function (key) {
+        const item = form.querySelector('[data-password-rule="' + key + '"]');
+        if (item) {
+          item.classList.toggle('is-valid', checks[key]);
+          item.classList.toggle('is-invalid', !checks[key]);
+        }
+      });
+      passwordValid = checks.length && checks.letter && checks.symbol;
+      submitButton.disabled = !passwordValid;
+    }
+
+    if (isRegister) {
+      submitButton.disabled = true;
+      password.addEventListener('input', updatePasswordRules);
+      updatePasswordRules();
+    }
+
+    form.addEventListener('submit', function (event) {
+      let message = '';
+      if (isRegister) {
+        const first = field('first_name');
+        const last = field('last_name');
+        const phone = field('phone');
+        const consent = field('consent');
+        updatePasswordRules();
+        if (!first.value.trim()) message = 'لطفاً نام خود را وارد کنید.';
+        else if (!last.value.trim()) message = 'لطفاً نام خانوادگی خود را وارد کنید.';
+        else if (phone.value.replace(/\D/g, '').length < 10) message = 'شماره موبایل معتبر نیست؛ شماره را بررسی کنید.';
+        else if (!passwordValid) message = 'رمز عبور باید هر سه شرط نمایش‌داده‌شده را داشته باشد.';
+        else if (!consent.checked) message = 'برای ثبت‌نام، تأیید قوانین و رضایت الزامی است.';
+      } else {
+        if (!field('phone').value.trim()) message = 'لطفاً شماره موبایل را وارد کنید.';
+        else if (!field('password').value) message = 'لطفاً رمز عبور را وارد کنید.';
+      }
+      error.textContent = message;
+      if (message) {
+        event.preventDefault();
+        error.scrollIntoView({behavior: 'smooth', block: 'center'});
+      }
+    });
+  });
+});
+</script>
+{% endblock %}

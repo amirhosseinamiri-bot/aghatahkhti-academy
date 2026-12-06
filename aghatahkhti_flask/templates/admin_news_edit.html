@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}ویرایش خبر | پنل مدیریت آکادمی کشتی آقا تختی{% endblock %}
+{% block content %}
+<main class="panel wide editorial-admin-form">
+  <a class="back" href="{{url_for('admin')}}">← بازگشت به پنل مدیریت</a>
+  <h1>{% if news_item %}ویرایش خبر{% else %}افزودن خبر{% endif %}</h1>
+  <form method="post" enctype="multipart/form-data" class="stack">
+    <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+    <label>عنوان خبر<input name="title" maxlength="180" required value="{{news_item.title if news_item else ''}}"></label>
+    <label>خلاصه خبر<textarea name="summary" rows="3">{{news_item.summary if news_item else ''}}</textarea></label>
+    <label>متن کامل خبر<textarea name="body" rows="12" required>{{news_item.body if news_item else ''}}</textarea></label>
+    <div class="editorial-form-grid">
+      <label>دسته‌بندی<select name="category_id" required>{% for c in categories if c.is_active or (news_item and c.id==news_item.category_id) %}<option value="{{c.id}}" {% if news_item and c.id==news_item.category_id %}selected{% endif %}>{{c.name}}</option>{% endfor %}</select></label>
+      <label>نوع نویسنده<select name="author_type"><option value="Person" {% if not news_item or news_item.author_type=='Person' %}selected{% endif %}>شخص</option><option value="Organization" {% if news_item and news_item.author_type=='Organization' %}selected{% endif %}>تحریریه / سازمان</option></select></label>
+      <label>نام نویسنده<input name="author_name" required value="{{news_item.author_name if news_item else ''}}"></label>
+      <label>مخاطب خبر<select name="visibility"><option value="public" {% if not news_item or news_item.visibility=='public' %}selected{% endif %}>عمومی</option><option value="students" {% if news_item and news_item.visibility=='students' %}selected{% endif %}>ویژه شاگردان</option></select></label>
+      <label>وضعیت انتشار<select name="status"><option value="draft" {% if not news_item or news_item.status=='draft' %}selected{% endif %}>پیش‌نویس</option><option value="published" {% if news_item and news_item.status=='published' %}selected{% endif %}>منتشرشده</option></select></label>
+      <label class="checkline"><input type="checkbox" name="is_featured" value="1" {% if news_item and news_item.is_featured %}checked{% endif %}> خبر شاخص</label>
+    </div>
+    <label>تصویر اصلی خبر<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
+    {% if news_item and news_item.image %}<p class="muted">تصویر فعلی حفظ می‌شود مگر تصویر جدید انتخاب کنید.</p>{% endif %}
+    <label>متن جایگزین تصویر (Alt)<input name="image_alt" value="{{news_item.image_alt if news_item else ''}}"></label>
+    <label>عنوان سئو<input name="seo_title" maxlength="180" value="{{news_item.seo_title if news_item else ''}}"></label>
+    <label>توضیحات سئو<textarea name="seo_description" rows="2" maxlength="300">{{news_item.seo_description if news_item else ''}}</textarea></label>
+    <button class="gold-btn" type="submit">ذخیره خبر</button>
+    {% if news_item %}<a class="mini-btn" href="{{url_for('admin_news_preview',nid=news_item.id)}}" target="_blank" rel="noopener">پیش‌نمایش خبر</a>{% endif %}
+  </form>
+</main>
+{% endblock %}

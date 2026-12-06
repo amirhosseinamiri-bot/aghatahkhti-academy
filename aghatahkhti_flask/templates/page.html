@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}
+{% if page=='about' %}درباره آکادمی کشتی آقا تختی | مربی و محدوده فعالیت در البرز
+{% elif page=='news' %}اخبار کشتی استان البرز | آکادمی کشتی آقا تختی
+{% elif page=='insurance' %}بیمه ورزشی کشتی | آکادمی کشتی آقا تختی
+{% elif page=='contact' %}تماس با باشگاه کشتی آقا تختی در مهستان | شماره تماس و نشانی
+{% elif page=='weekly' %}برنامه هفتگی شاگردان آکادمی کشتی آقا تختی
+{% elif page=='tuition' %}شهریه آکادمی کشتی آقا تختی در مهستان
+{% else %}مشاوره ورزشی، غذایی و بدنسازی | آکادمی کشتی آقا تختی{% endif %}
+{% endblock %}
+{% block meta_description %}
+{% if page=='about' %}معرفی آکادمی کشتی آقا تختی در شهر جدید مهستان، استان البرز؛ نشانی باشگاه، مربی و محدوده پذیرش ورزشکاران از کرج، فردیس، هشتگرد، نظرآباد و دیگر شهرهای البرز.{% elif page=='news' %}آخرین خبرها و اطلاعیه‌های کشتی، تمرین و فعالیت‌های ورزشی آکادمی کشتی آقا تختی در استان البرز و شهر جدید مهستان.{% elif page=='insurance' %}راهنمای ورود به سامانه رسمی بیمه ورزشی و ارسال رسید برای بررسی در آکادمی کشتی آقا تختی.{% elif page=='contact' %}شماره تماس و نشانی آکادمی کشتی آقا تختی در استان البرز، شهر جدید مهستان، فاز یک، باشگاه ارکیده.{% elif page=='weekly' %}برنامه هفتگی تمرین شاگردان آکادمی کشتی آقا تختی در شهر جدید مهستان.{% elif page=='tuition' %}اطلاعات شهریه و ارسال فیش پرداخت برای شاگردان آکادمی کشتی آقا تختی.{% else %}مشاوره غذایی و بدنسازی ورزشی با مربی آکادمی کشتی آقا تختی؛ ثبت درخواست و ادامه گفت‌وگو در حساب کاربری.{% endif %}
+{% endblock %}
+{% block content %}
+<main class="panel">
+  <a href="{{url_for('home')}}" class="back">← بازگشت به صفحه اصلی</a>
+
+  {% if page=='about' %}
+  <h1>آکادمی کشتی آقا تختی در شهر جدید مهستان</h1>
+  <p>آکادمی کشتی آقا تختی در استان البرز، شهر جدید مهستان، فاز یک، باشگاه ارکیده فعالیت می‌کند و فضایی برای آموزش، تمرین و پیشرفت در ورزش کشتی فراهم کرده است.</p>
+  <section class="news-card">
+    <span class="tag">مربی آکادمی</span>
+    <h2>مربی کشتی: {{ coach_name }}</h2>
+    <p>برنامه تمرین و راهنمایی ورزشی با توجه به شرایط و سطح ورزشکار ارائه می‌شود.</p>
+  </section>
+  <section class="news-card">
+    <span class="tag">محدوده پذیرش ورزشکاران</span>
+    <h2>باشگاه کشتی در استان البرز</h2>
+    <p>محل فعالیت باشگاه در شهر جدید مهستان است و علاقه‌مندان از کرج، فردیس، کمال‌شهر، نظرآباد، محمدشهر، ماهدشت، مشکین‌دشت، هشتگرد، چهارباغ، اشتهارد، گرمدره، گلسار، کوهسار، تنکمان، طالقان و آسارا می‌توانند برای آگاهی از شرایط حضور و ثبت‌نام با آکادمی تماس بگیرند. نام این شهرها به معنی وجود شعبه جداگانه در آن‌ها نیست.</p>
+  </section>
+  {% for b in blocks %}
+  <section class="news-card">
+    <span class="tag">{% if b.kind=='coach' %}مربیان{% elif b.kind=='achievement' %}افتخارات{% else %}درباره آکادمی{% endif %}</span>
+    <h2>{{b.caption}}</h2><p>{{b.body}}</p>
+  </section>
+  {% endfor %}
+
+  {% elif page=='news' %}
+  <h1>اخبار کشتی استان البرز</h1>
+  <p>این بخش برای انتشار خبرها و اطلاعیه‌های مرتبط با کشتی و فعالیت‌های ورزشی در شهر جدید مهستان، کرج، فردیس، هشتگرد، نظرآباد، چهارباغ، اشتهارد، طالقان و دیگر شهرهای استان البرز در نظر گرفته شده است.</p>
+  {% for n in news %}
+  <article class="news-card">
+    <span class="tag">{{'ویژه شاگردان' if n.visibility=='students' else 'اخبار عمومی'}}</span>
+    {% if n.image and (n.visibility!='students' or is_student) %}<img class="news-image" src="{{url_for('private_file',name=n.image)}}" alt="{{n.title}}">{% endif %}
+    {% if n.visibility=='students' and not is_student %}
+      <h2>{{n.title}}</h2><p>این خبر فقط برای شاگردان دارای شهریه فعال است.</p>
+    {% else %}
+      <h2><a href="{{url_for('news_detail',nid=n.id,slug=n.slug or ('news-' ~ n.id))}}">{{n.title}}</a></h2>
+      <time class="muted" datetime="{{n.created_at}}">{{n.created_at[:10]}}</time>
+      <p>{{n.body[:260]}}{% if n.body|length>260 %}…{% endif %}</p>
+      <a class="text-link" href="{{url_for('news_detail',nid=n.id,slug=n.slug or ('news-' ~ n.id))}}">ادامه خبر ←</a>
+    {% endif %}
+  </article>
+  {% else %}<p>هنوز خبری منتشر نشده است.</p>{% endfor %}
+
+  {% elif page=='insurance' %}
+  <h1>بیمه ورزشی</h1>
+  <p>برای ثبت یا پیگیری بیمه ورزشی، وارد سامانه رسمی شوید.</p>
+  <a class="gold-btn" target="_blank" rel="noopener noreferrer" href="{{site_settings.insurance_url or 'https://athlete.ifsm.ir/login'}}">ورود به سامانه بیمه ورزشی</a>
+  {% if current_user %}
+  <form method="post" action="{{url_for('insurance_submit')}}" enctype="multipart/form-data" class="stack">
+    <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+    <label>کد ملی<input name="national_id" inputmode="numeric" maxlength="10" required></label>
+    <label>تصویر رسید<input type="file" name="receipt" accept="image/*" required></label>
+    <button class="gold-btn">ارسال رسید برای بررسی</button>
+  </form>
+  {% else %}
+  <p>برای ارسال رسید، ابتدا <a href="{{url_for('register')}}">ثبت‌نام</a> یا <a href="{{url_for('login')}}">ورود</a> کنید.</p>
+  {% endif %}
+
+  {% elif page=='contact' %}
+  <h1>تماس با آکادمی کشتی آقا تختی</h1>
+  <p>برای پرسش درباره ثبت‌نام، تمرین‌ها و خدمات آکادمی با شماره زیر تماس بگیرید.</p>
+  <section class="contact-card">
+    <div class="contact-card-copy">
+      <span class="tag">شماره تماس</span>
+      <a class="contact-phone" href="tel:{{public_contact_phone}}" dir="ltr">{{public_contact_phone}}</a>
+      <strong>{{public_contact_name}}</strong>
+    </div>
+    <button class="copy-phone-btn" type="button" data-copy-phone="{{public_contact_phone}}">کپی شماره</button>
+    <span class="copy-status" role="status" aria-live="polite"></span>
+  </section>
+  <p><strong>نشانی باشگاه:</strong> {{site_settings.address or 'استان البرز، شهر جدید مهستان، فاز یک، باشگاه ارکیده'}}</p>
+  <p><strong>مربی:</strong> {{coach_name}}</p>
+  {% if site_settings.hours %}<p><strong>ساعت کاری:</strong> {{site_settings.hours}}</p>{% endif %}
+
+  {% elif page=='weekly' %}
+  <h1>برنامه هفتگی شاگردان</h1>
+  <p class="muted">دسترسی این بخش توسط مدیریت برای هر حساب به‌صورت جداگانه فعال می‌شود.</p>
+  {% if schedule_path %}<img class="schedule-image" src="{{url_for('private_file',name=schedule_path)}}" alt="برنامه هفتگی تمرین کشتی">{% else %}<p>هنوز تصویری برای برنامه هفتگی بارگذاری نشده است.</p>{% endif %}
+
+  {% elif page=='tuition' %}
+  <h1>شهریه باشگاه</h1>
+  <p>شماره کارت: {{site_settings.card_number or 'شماره کارت هنوز توسط مدیریت ثبت نشده است.'}}</p>
+  <p>صاحب کارت: {{site_settings.card_owner or 'نام صاحب کارت هنوز ثبت نشده است.'}}</p>
+  <form method="post" action="{{url_for('tuition_receipt')}}" enctype="multipart/form-data" class="stack">
+    <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+    <label>تصویر فیش پرداخت<input type="file" name="receipt" accept="image/*" required></label>
+    <button class="gold-btn">ارسال فیش واریزی</button>
+  </form>
+
+  {% elif page=='consult' %}
+  <h1>مشاوره ورزشی، غذایی و بدنسازی</h1>
+  <p>در آکادمی کشتی آقا تختی می‌توانید درخواست مشاوره غذایی یا بدنسازی ثبت کنید. گفت‌وگوی هر موضوع جداگانه ذخیره می‌شود و پاسخ مربی در همان گفت‌وگو برای شما قابل مشاهده خواهد بود.</p>
+  <div class="consult-options">
+    <article class="consult-option">
+      <span class="tag">تغذیه و عملکرد ورزشی</span>
+      <h2>مشاوره غذایی</h2>
+      <p>پرسش‌های اولیه درباره قد، وزن، هدف ورزشی، تمرین، عادت‌های غذایی و محدودیت‌های تغذیه‌ای در گفت‌وگو نمایش داده می‌شود.</p>
+      {% if current_user %}<a class="gold-btn" href="{{url_for('consult_chat',topic_key='nutrition')}}">شروع مشاوره غذایی</a>{% else %}<a class="gold-btn" href="{{url_for('login')}}">ورود و شروع مشاوره</a>{% endif %}
+    </article>
+    <article class="consult-option">
+      <span class="tag">قدرت و آمادگی جسمانی</span>
+      <h2>مشاوره بدنسازی</h2>
+      <p>پرسش‌های اولیه درباره سابقه تمرین، هدف، تعداد جلسات، تجهیزات، محدودیت‌های حرکتی و ریکاوری در گفت‌وگو نمایش داده می‌شود.</p>
+      {% if current_user %}<a class="gold-btn" href="{{url_for('consult_chat',topic_key='bodybuilding')}}">شروع مشاوره بدنسازی</a>{% else %}<a class="gold-btn" href="{{url_for('login')}}">ورود و شروع مشاوره</a>{% endif %}
+    </article>
+  </div>
+  {% if not current_user %}<p class="safety-note">برای ثبت پیام و مشاهده تاریخچه گفت‌وگو، ابتدا <a href="{{url_for('register')}}">ثبت‌نام</a> یا <a href="{{url_for('login')}}">وارد حساب خود</a> شوید.</p>{% endif %}
+  <p>برای ارتباط تلفنی نیز می‌توانید به <a href="{{url_for('contact')}}">صفحه تماس با ما</a> مراجعه کنید.</p>
+  {% endif %}
+</main>
+{% endblock %}
+
+{% block body_scripts %}
+{% if page=='contact' %}
+<script>
+document.addEventListener('click', async function (event) {
+  const button = event.target.closest('[data-copy-phone]');
+  if (!button) return;
+  const value = button.getAttribute('data-copy-phone');
+  const status = button.parentElement.querySelector('.copy-status');
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(value);
+    } else {
+      const field = document.createElement('textarea');
+      field.value = value;
+      field.setAttribute('readonly', '');
+      field.style.position = 'absolute';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand('copy');
+      field.remove();
+      if (!copied) throw new Error('copy failed');
+    }
+    button.textContent = 'کپی شد';
+    if (status) status.textContent = 'شماره در حافظه کپی شد.';
+  } catch (error) {
+    if (status) status.textContent = 'کپی خودکار ممکن نیست؛ شماره را انتخاب کنید.';
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

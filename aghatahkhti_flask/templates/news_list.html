@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}{% if active_category %}{{categories|selectattr('slug','equalto',active_category)|map(attribute='name')|first}} | {% endif %}اخبار کشتی استان البرز | آکادمی کشتی آقا تختی{% endblock %}
+{% block meta_description %}مجله خبری آکادمی کشتی آقا تختی؛ خبرهای کشتی، مسابقات، آموزش و اطلاعیه‌های ورزشی در شهر جدید مهستان و استان البرز.{% endblock %}
+{% block og_title %}مجله خبری آکادمی کشتی آقا تختی{% endblock %}
+{% block content %}
+<main class="editorial-shell">
+  <header class="editorial-masthead">
+    <div><span class="editorial-eyebrow">رسانه ورزشی آکادمی</span><h1>مجله کشتی آقا تختی</h1><p>خبرها، مسابقات، آموزش و رویدادهای کشتی در مهستان و استان البرز</p></div>
+    <a class="editorial-back" href="{{url_for('home')}}">بازگشت به صفحه اصلی ←</a>
+  </header>
+  <nav class="category-nav" aria-label="دسته‌بندی اخبار">
+    <a class="{% if not active_category %}active{% endif %}" href="{{url_for('news_page')}}">همه خبرها</a>
+    {% for cat in categories %}<a class="{% if active_category==cat.slug %}active{% endif %}" href="{{url_for('news_page',category=cat.slug)}}">{{cat.name}}</a>{% endfor %}
+  </nav>
+  {% if featured %}
+  <section class="featured-news">
+    <div class="featured-copy"><span class="editorial-eyebrow">خبر شاخص</span><small>{{featured.category_name or 'اخبار آکادمی'}}</small>
+      <h2><a href="{{url_for('news_detail',nid=featured.id,slug=featured.slug)}}">{{featured.title}}</a></h2>
+      <p>{{featured.summary or featured.body|striptags|truncate(240,true,'…')}}</p>
+      <div class="article-meta"><time datetime="{{featured.published_at or featured.created_at}}">{{(featured.published_at or featured.created_at)[:10]}}</time>{% if featured.author_name %}<span>{{featured.author_name}}</span>{% endif %}</div>
+      <a class="editorial-button" href="{{url_for('news_detail',nid=featured.id,slug=featured.slug)}}">مطالعه خبر <span>←</span></a>
+    </div>
+    <a class="featured-image" href="{{url_for('news_detail',nid=featured.id,slug=featured.slug)}}">
+      {% if featured.image %}<img src="{{url_for('news_image',nid=featured.id)}}" alt="{{featured.image_alt or featured.title}}" loading="eager">{% else %}<div class="image-placeholder">آکادمی کشتی آقا تختی</div>{% endif %}
+    </a>
+  </section>
+  {% endif %}
+  <section class="news-index">
+    <div class="section-heading"><span>از تازه‌ترین رویدادها</span><h2>{% if active_category %}خبرهای این دسته{% else %}تازه‌ترین خبرها{% endif %}</h2><small>{{total}} خبر</small></div>
+    <div class="editorial-card-grid">
+      {% for n in news_items if not featured or n.id != featured.id %}
+      <article class="editorial-card">
+        <a class="editorial-card-image" href="{{url_for('news_detail',nid=n.id,slug=n.slug)}}">
+          {% if n.image %}<img src="{{url_for('news_image',nid=n.id)}}" alt="{{n.image_alt or n.title}}" loading="lazy">{% else %}<div class="image-placeholder">خبر آکادمی</div>{% endif %}
+        </a>
+        <div class="editorial-card-content"><small>{{n.category_name or 'اخبار آکادمی'}}</small><h3><a href="{{url_for('news_detail',nid=n.id,slug=n.slug)}}">{{n.title}}</a></h3>
+          <p>{{n.summary or n.body|striptags|truncate(145,true,'…')}}</p>
+          <div class="article-meta"><time datetime="{{n.published_at or n.created_at}}">{{(n.published_at or n.created_at)[:10]}}</time>{% if n.author_name %}<span>{{n.author_name}}</span>{% endif %}</div>
+        </div>
+      </article>
+      {% else %}
+        {% if not featured %}<p class="empty-editorial">هنوز خبری برای نمایش منتشر نشده است.</p>{% endif %}
+      {% endfor %}
+    </div>
+    {% if pages>1 %}
+    <nav class="pagination" aria-label="صفحه‌بندی اخبار">
+      {% if page>1 %}<a href="{{url_for('news_page',category=active_category or None,page=page-1)}}">قبلی</a>{% endif %}
+      {% for p in range(1,pages+1) %}<a class="{% if p==page %}active{% endif %}" href="{{url_for('news_page',category=active_category or None,page=p if p>1 else None)}}">{{p}}</a>{% endfor %}
+      {% if page<pages %}<a href="{{url_for('news_page',category=active_category or None,page=page+1)}}">بعدی</a>{% endif %}
+    </nav>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

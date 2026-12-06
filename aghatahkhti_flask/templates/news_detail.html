@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}{{ news_item.seo_title or news_item.title }} | آکادمی کشتی آقا تختی{% endblock %}
+{% block meta_description %}{{ news_item.seo_description or news_item.summary or news_item.body|striptags|replace('\n',' ')|truncate(155, True, '…') }}{% endblock %}
+{% block og_title %}{{ news_item.seo_title or news_item.title }}{% endblock %}
+{% block og_description %}{{ news_item.seo_description or news_item.summary or news_item.body|striptags|replace('\n',' ')|truncate(155, True, '…') }}{% endblock %}
+{% block twitter_title %}{{ news_item.seo_title or news_item.title }}{% endblock %}
+{% block twitter_description %}{{ news_item.seo_description or news_item.summary or news_item.body|striptags|replace('\n',' ')|truncate(155, True, '…') }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}{{ og_image_url or url_for('static',filename='takhti-victory-background.webp',_external=True) }}{% endblock %}
+{% block twitter_image %}{{ og_image_url or url_for('static',filename='takhti-victory-background.webp',_external=True) }}{% endblock %}
+{% block content %}
+<main class="editorial-shell article-shell">
+  <a href="{{url_for('news_page')}}" class="editorial-back">← بازگشت به مجله خبری</a>
+  {% if preview %}<div class="preview-notice">پیش‌نمایش مدیریتی؛ این خبر برای عموم منتشر نشده است.</div>{% endif %}
+  <article class="editorial-article">
+    <nav class="breadcrumbs" aria-label="مسیر صفحه"><a href="{{url_for('home')}}">خانه</a><span>/</span><a href="{{url_for('news_page')}}">اخبار</a>{% if news_item.category_name %}<span>/</span><a href="{{url_for('news_page',category=news_item.category_slug)}}">{{news_item.category_name}}</a>{% endif %}</nav>
+    <div class="article-kicker">{{news_item.category_name or 'اخبار آکادمی'}}</div>
+    <h1>{{news_item.title}}</h1>
+    {% if news_item.summary %}<p class="article-summary">{{news_item.summary}}</p>{% endif %}
+    <div class="article-meta">
+      {% if news_item.author_name %}<span>نویسنده: {{news_item.author_name}}</span>{% endif %}
+      {% if published %}<time datetime="{{published}}">انتشار: {{published[:10]}}</time>{% endif %}
+      {% if modified %}<time datetime="{{modified}}">آخرین ویرایش: {{modified[:10]}}</time>{% endif %}
+    </div>
+    {% if news_item.image %}<figure class="article-hero-image"><img src="{{url_for('news_image',nid=news_item.id)}}" alt="{{news_item.image_alt or news_item.title}}" loading="eager"><figcaption>{{news_item.image_alt or news_item.title}}</figcaption></figure>{% endif %}
+    <div class="article-body">{{news_item.body}}</div>
+    <div class="article-share">
+      <span>اشتراک‌گذاری این خبر</span>
+      <button type="button" class="editorial-button" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>this.textContent='پیوند کپی شد')">کپی پیوند خبر</button>
+    </div>
+  </article>
+  {% if related_news %}
+  <section class="related-news"><div class="section-heading"><span>ادامه مطالعه</span><h2>خبرهای مرتبط</h2></div><div class="editorial-card-grid">
+    {% for n in related_news %}<article class="editorial-card">
+      {% if n.image %}<a href="{{url_for('news_detail',nid=n.id,slug=n.slug)}}"><img src="{{url_for('news_image',nid=n.id)}}" alt="{{n.image_alt or n.title}}" loading="lazy"></a>{% endif %}
+      <div class="editorial-card-content"><small>{{n.category_name or 'اخبار آکادمی'}}</small><h3><a href="{{url_for('news_detail',nid=n.id,slug=n.slug)}}">{{n.title}}</a></h3></div>
+    </article>{% endfor %}
+  </div></section>
+  {% endif %}
+</main>
+{% endblock %}

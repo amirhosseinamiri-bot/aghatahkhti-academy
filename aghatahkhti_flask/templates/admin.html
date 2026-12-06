@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+{% block title %}پنل مدیریت | آکادمی کشتی آقا تختی{% endblock %}
+{% block content %}
+<main class="panel wide">
+  <div class="admin-head">
+    <div><h1>پنل مدیریت</h1><p>مدیریت کاربران، دسترسی‌ها، اخبار و محتوای آکادمی</p></div>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="outline-btn" type="submit">خروج ادمین</button>
+    </form>
+  </div>
+
+  <section class="admin-section">
+    <div class="admin-inline-actions"><h2>مدیریت کاربران و دسترسی‌ها</h2><a class="mini-btn" href="{{ url_for('admin_users') }}">مدیریت حساب‌ها</a></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>نام و نام خانوادگی</th><th>شماره تماس</th><th>تاریخ ثبت‌نام</th>
+          <th>اعتبار شهریه تا</th><th>دسترسی برنامه هفتگی</th><th>بیمه</th><th>آخرین بازدید</th><th>نقش</th><th>گفت‌وگوها</th>
+        </tr></thead>
+        <tbody>
+        {% for u in users %}
+          <tr>
+            <td>{{ u.first_name }} {{ u.last_name }}</td>
+            <td>{{ u.phone }}</td>
+            <td>{{ u.created_at[:10] }}</td>
+            <td>
+              <form method="post" action="{{ url_for('admin_tuition', uid=u.id) }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="date" name="until" value="{{ u.tuition_until or '' }}" aria-label="تاریخ پایان شهریه">
+                <button class="mini-btn" type="submit">ذخیره</button>
+              </form>
+            </td>
+            <td>
+              <form method="post" action="{{ url_for('admin_weekly_access', uid=u.id) }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="enabled" value="{{ 0 if u.weekly_access else 1 }}">
+                <span class="tag">{{ 'فعال' if u.weekly_access else 'غیرفعال' }}</span>
+                <button class="mini-btn" type="submit">{{ 'قطع دسترسی' if u.weekly_access else 'فعال‌سازی' }}</button>
+              </form>
+            </td>
+            <td>
+              <form method="post" action="{{ url_for('admin_insurance', uid=u.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <label class="checkline"><input type="checkbox" name="verified" value="1" {% if u.insurance_verified %}checked{% endif %} onchange="this.form.submit()"> تأیید</label>
+              </form>
+            </td>
+            <td>{{ (u.last_seen or '—')[:16] }}</td>
+            <td>{{ u.role }}</td>
+            <td class="admin-chat-links">
+              <a href="{{url_for('admin_chat',uid=u.id,topic_key='nutrition')}}">غذایی ({{chat_counts.get(u.id|string + ':nutrition',0)}})</a>
+              <a href="{{url_for('admin_chat',uid=u.id,topic_key='bodybuilding')}}">بدنسازی ({{chat_counts.get(u.id|string + ':bodybuilding',0)}})</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="9">هنوز کاربری ثبت‌نام نکرده است.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">فعال‌سازی برنامه هفتگی مستقل از دریافت یا تأیید فیش شهریه است؛ این دسترسی را می‌توانید جداگانه برای هر کاربر تغییر دهید.</p>
+  </section>
+
+  <section class="admin-section editorial-admin-section">
+    <h2>مدیریت محتوای درباره ما</h2>
+    <form method="post" action="{{ url_for('admin_about_add') }}" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>نوع بخش<select name="kind"><option value="about">درباره آکادمی</option><option value="coach">مربی</option><option value="achievement">افتخارات</option></select></label>
+      <label>عنوان<input name="caption" required maxlength="160"></label>
+      <label>متن<textarea name="body" required rows="4"></textarea></label>
+      <button class="gold-btn" type="submit">افزودن بخش</button>
+    </form>
+    {% for b in about_blocks %}
+    <article class="admin-edit-card">
+      <form method="post" action="{{url_for('admin_about_update',block_id=b.id)}}" class="stack">
+        <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+        <label>نوع<select name="kind"><option value="about" {% if b.kind=='about' %}selected{% endif %}>درباره آکادمی</option><option value="coach" {% if b.kind=='coach' %}selected{% endif %}>مربی</option><option value="achievement" {% if b.kind=='achievement' %}selected{% endif %}>افتخارات</option></select></label>
+        <label>عنوان<input name="caption" value="{{b.caption}}" required></label>
+        <label>متن<textarea name="body" rows="4" required>{{b.body}}</textarea></label>
+        <button class="mini-btn" type="submit">ذخیره ویرایش</button>
+      </form>
+      <div class="admin-inline-actions">
+        <form method="post" action="{{url_for('admin_about_toggle',block_id=b.id)}}"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><button class="mini-btn" type="submit">{{'غیرفعال‌کردن' if b.is_active else 'فعال‌کردن'}}</button></form>
+        <form method="post" action="{{url_for('admin_about_reorder',block_id=b.id)}}"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="direction" value="up"><button class="mini-btn" type="submit">↑ بالاتر</button></form>
+        <form method="post" action="{{url_for('admin_about_reorder',block_id=b.id)}}"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="direction" value="down"><button class="mini-btn" type="submit">↓ پایین‌تر</button></form>
+        <form method="post" action="{{url_for('admin_about_delete',block_id=b.id)}}" onsubmit="return confirm('رکورد این بخش حذف شود؟')"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><button class="danger-btn" type="submit">حذف رکورد</button></form>
+      </div>
+      <small class="muted">وضعیت نمایش: {{'فعال' if b.is_active else 'غیرفعال'}}</small>
+    </article>
+    {% else %}<p class="muted">هنوز بلوکی ثبت نشده است.</p>{% endfor %}
+  </section>
+
+  <section class="admin-section editorial-admin-section">
+    <h2>دسته‌بندی‌های مجله خبری</h2>
+    <form method="post" action="{{url_for('admin_news_category_add')}}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+      <input name="name" placeholder="نام دسته‌بندی جدید" required>
+      <button class="mini-btn" type="submit">افزودن دسته</button>
+    </form>
+    {% for c in categories %}
+    <div class="admin-category-row">
+      <form method="post" action="{{url_for('admin_news_category_update',cid=c.id)}}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+        <input name="name" value="{{c.name}}" required>
+        <button class="mini-btn" type="submit">ذخیره نام</button>
+      </form>
+      <span class="tag">{{'فعال' if c.is_active else 'غیرفعال'}}</span>
+      <form method="post" action="{{url_for('admin_news_category_toggle',cid=c.id)}}"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><button class="mini-btn" type="submit">{{'غیرفعال‌کردن' if c.is_active else 'فعال‌کردن'}}</button></form>
+      <form method="post" action="{{url_for('admin_news_category_reorder',cid=c.id)}}"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="direction" value="up"><button class="mini-btn" type="submit">↑</button></form>
+      <form method="post" action="{{url_for('admin_news_category_reorder',cid=c.id)}}"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="direction" value="down"><button class="mini-btn" type="submit">↓</button></form>
+    </div>
+    {% endfor %}
+  </section>
+
+  <section class="admin-section editorial-admin-section">
+    <h2>افزودن خبر جدید</h2>
+    <form method="post" action="{{url_for('admin_news_add')}}" enctype="multipart/form-data" class="stack">
+      <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+      <label>عنوان خبر<input name="title" maxlength="180" required></label>
+      <label>خلاصه خبر<textarea name="summary" rows="2"></textarea></label>
+      <label>متن کامل خبر<textarea name="body" rows="8" required></textarea></label>
+      <div class="editorial-form-grid">
+        <label>دسته‌بندی<select name="category_id" required>{% for c in categories if c.is_active %}<option value="{{c.id}}">{{c.name}}</option>{% endfor %}</select></label>
+        <label>نوع نویسنده<select name="author_type"><option value="Person">شخص</option><option value="Organization">تحریریه / سازمان</option></select></label>
+        <label>نام نویسنده<input name="author_name" required></label>
+        <label>مخاطب خبر<select name="visibility"><option value="public">عمومی</option><option value="students">ویژه شاگردان</option></select></label>
+        <label>وضعیت انتشار<select name="status"><option value="draft" selected>پیش‌نویس</option><option value="published">منتشرشده</option></select></label>
+        <label class="checkline"><input type="checkbox" name="is_featured" value="1"> خبر شاخص</label>
+      </div>
+      <label>تصویر خبر<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
+      <label>متن جایگزین تصویر<input name="image_alt"></label>
+      <label>عنوان سئو<input name="seo_title" maxlength="180"></label>
+      <label>توضیحات سئو<textarea name="seo_description" rows="2" maxlength="300"></textarea></label>
+      <button class="gold-btn" type="submit">ذخیره خبر</button>
+    </form>
+    <div class="editorial-admin-news-list">
+      {% for n in news %}
+      <article class="admin-edit-card">
+        <div class="admin-news-card-head"><span class="tag">{{n.category_name or 'بدون دسته'}}</span><span class="tag">{{'عمومی' if n.visibility=='public' else 'ویژه شاگردان'}} · {{'منتشرشده' if n.status=='published' else 'پیش‌نویس'}}</span></div>
+        {% if n.image %}<img class="admin-news-thumb" src="{{url_for('news_image',nid=n.id)}}" alt="{{n.image_alt or n.title}}">{% endif %}
+        <h3>{{n.title}}</h3><p>{{n.summary or n.body[:160]}}</p>
+        <div class="admin-inline-actions">
+          <a class="mini-btn" href="{{url_for('admin_news_edit',nid=n.id)}}">ویرایش</a>
+          <a class="mini-btn" href="{{url_for('admin_news_preview',nid=n.id)}}" target="_blank" rel="noopener">پیش‌نمایش</a>
+          {% if n.status=='published' and n.visibility=='public' %}<a class="mini-btn" href="{{url_for('news_detail',nid=n.id,slug=n.slug)}}" target="_blank" rel="noopener">صفحه عمومی</a>{% endif %}
+          <form method="post" action="{{url_for('admin_news_delete',nid=n.id)}}" onsubmit="return confirm('رکورد خبر حذف شود؟ فایل تصویر حفظ خواهد شد.')"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><button class="danger-btn" type="submit">حذف رکورد</button></form>
+        </div>
+      </article>
+      {% else %}<p class="muted">هنوز خبری ثبت نشده است.</p>{% endfor %}
+    </div>
+  </section>
+
+  <section class="admin-section">
+    <h2>برنامه هفتگی</h2>
+    <form method="post" action="{{ url_for('admin_schedule') }}" enctype="multipart/form-data" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>تصویر برنامه هفتگی<input type="file" name="schedule" accept="image/jpeg,image/png,image/webp" required></label>
+      <button class="gold-btn" type="submit">بارگذاری / جایگزینی تصویر</button>
+    </form>
+  </section>
+
+  <section class="admin-section">
+    <h2>رسیدهای پرداخت (فقط ادمین)</h2>
+    {% for r in receipts %}
+      <article class="message">
+        <b>{{ r.first_name }} {{ r.last_name }} · {{ r.phone }} · {{ 'شهریه' if r.kind == 'tuition' else 'بیمه' }}</b>
+        <p>{{ r.created_at[:16] }}</p>
+        <a href="{{ url_for('private_file', name=r.file_name) }}" target="_blank" rel="noopener">مشاهده رسید خصوصی</a>
+        <form method="post" action="{{ url_for('admin_receipt_delete', rid=r.id) }}" onsubmit="return confirm('رسید حذف شود؟')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="danger-btn" type="submit">حذف رسید</button>
+        </form>
+      </article>
+    {% else %}<p class="muted">رسیدی ثبت نشده است.</p>{% endfor %}
+  </section>
+
+  <section class="admin-section">
+    <h2>تنظیمات باشگاه</h2>
+    <form method="post" action="{{ url_for('admin_settings') }}" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>شماره تماس<input name="phone" value="{{ site_settings.phone }}"></label>
+      <label>آدرس<input name="address" value="{{ site_settings.address }}"></label>
+      <label>ساعت کاری<input name="hours" value="{{ site_settings.hours }}"></label>
+      <label>لینک سامانه بیمه<input name="insurance_url" value="{{ site_settings.insurance_url }}"></label>
+      <label>شماره کارت<input name="card_number" value="{{ site_settings.card_number }}"></label>
+      <label>نام صاحب کارت<input name="card_owner" value="{{ site_settings.card_owner }}"></label>
+      <button class="gold-btn" type="submit">ذخیره تنظیمات</button>
+    </form>
+  </section>
+
+  <section class="admin-section">
+    <h2>تغییر رمز عبور مدیریت</h2>
+    <p class="muted">رمز جدید به‌صورت هش در فایل تنظیمات خصوصی ذخیره می‌شود؛ رمز خام در کد یا گزارش ثبت نمی‌شود.</p>
+    <form method="post" action="{{url_for('admin_change_password')}}" class="stack">
+      <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+      <label>رمز فعلی<input type="password" name="current_password" autocomplete="current-password" required></label>
+      <label>رمز جدید (حداقل ۱۰ نویسه)<input type="password" name="new_password" autocomplete="new-password" minlength="10" required></label>
+      <label>تکرار رمز جدید<input type="password" name="confirm_password" autocomplete="new-password" minlength="10" required></label>
+      <button class="gold-btn" type="submit">تغییر رمز مدیریت</button>
+    </form>
+  </section>
+
+  <section class="admin-section">
+    <h2>همه گفت‌وگوهای مشاوره</h2>
+    <p class="muted">از این بخش می‌توانید گفت‌وگوی غذایی یا بدنسازی هر حساب را باز کنید؛ حتی اگر کاربر هنوز پیامی نفرستاده باشد.</p>
+    <div class="chat-directory">
+      {% for u in users %}
+      <article class="message chat-directory-item">
+        <div><b>{{u.first_name}} {{u.last_name}}</b><small>{{u.phone}}</small></div>
+        <div class="admin-chat-links">
+          <a class="mini-btn" href="{{url_for('admin_chat',uid=u.id,topic_key='nutrition')}}">مشاوره غذایی · {{chat_counts.get(u.id|string + ':nutrition',0)}} پیام</a>
+          <a class="mini-btn" href="{{url_for('admin_chat',uid=u.id,topic_key='bodybuilding')}}">مشاوره بدنسازی · {{chat_counts.get(u.id|string + ':bodybuilding',0)}} پیام</a>
+        </div>
+      </article>
+      {% else %}<p class="muted">هنوز حساب کاربری وجود ندارد.</p>{% endfor %}
+    </div>
+  </section>
+</main>
+{% endblock %}

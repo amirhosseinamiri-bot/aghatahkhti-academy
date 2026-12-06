@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}{{topic.label}} | گفت‌وگوی اختصاصی با مربی{% endblock %}
+{% block meta_description %}گفت‌وگوی خصوصی و ذخیره‌شونده {{topic.label}} برای اعضای آکادمی کشتی آقا تختی.{% endblock %}
+{% block content %}
+<main class="panel chat-panel">
+  <a href="{{url_for('consult')}}" class="back">← بازگشت به مشاوره‌ها</a>
+  <section class="chat-app">
+    <header class="chat-app-header">
+      <div class="chat-avatar">آ</div>
+      <div><h1>{{topic.label}}</h1><p>گفت‌وگوی اختصاصی با مربی آکادمی</p></div>
+      <span class="chat-status"><i></i> ذخیره دائمی</span>
+      <a class="chat-contact-link" href="tel:{{public_contact_phone}}">تماس با ما · {{public_contact_phone}}</a>
+    </header>
+    <div class="chat-history" id="chatHistory" aria-live="polite">
+      {% for m in chat_messages %}
+      <article class="chat-bubble {% if m.sender_type=='user' %}mine{% elif m.sender_type=='admin' %}coach{% else %}guide{% endif %}">
+        <div class="bubble-label">{% if m.sender_type=='user' %}شما{% elif m.sender_type=='admin' %}مربی{% else %}راهنمای مشاوره{% endif %}</div>
+        <p>{{m.body}}</p>
+        {% if m.image %}<a href="{{url_for('private_file',name=m.image)}}" target="_blank" rel="noopener">مشاهده تصویر پیوست</a>{% endif %}
+        <time datetime="{{m.created_at}}">{{m.created_at[:16].replace('T',' ')}}</time>
+      </article>
+      {% endfor %}
+    </div>
+    <form method="post" action="{{url_for('consult_send',topic_key=topic_key)}}" enctype="multipart/form-data" class="chat-compose">
+      <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+      <label class="chat-attachment" title="افزودن تصویر">＋<input type="file" name="image" accept="image/jpeg,image/png,image/webp" aria-label="تصویر پیوست"></label>
+      <textarea name="body" rows="2" placeholder="پیام یا پاسخ خود را بنویسید…" required></textarea>
+      <button class="chat-send" type="submit" aria-label="ارسال پیام">➤</button>
+    </form>
+    <p class="chat-footnote">پیام‌ها در حساب شما باقی می‌مانند و فقط شما و مدیریت آکادمی به این گفت‌وگو دسترسی دارید. پاسخ مربی پس از بررسی در همین صفحه ارسال می‌شود. این راهنما جایگزین تشخیص پزشکی یا ارزیابی تخصصی آسیب نیست.</p>
+  </section>
+</main>
+{% endblock %}
+{% block body_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const history = document.getElementById('chatHistory');
+  if (history) history.scrollTop = history.scrollHeight;
+});
+</script>
+{% endblock %}

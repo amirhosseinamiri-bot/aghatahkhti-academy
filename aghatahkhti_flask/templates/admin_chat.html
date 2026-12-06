@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}گفت‌وگوی {{chat_user.first_name}} {{chat_user.last_name}} | پنل مدیریت{% endblock %}
+{% block content %}
+<main class="panel chat-panel">
+  <a href="{{url_for('admin')}}" class="back">← بازگشت به پنل مدیریت</a>
+  <section class="chat-app admin-chat-app">
+    <header class="chat-app-header">
+      <div class="chat-avatar">{{chat_user.first_name[:1]}}</div>
+      <div><h1>{{chat_user.first_name}} {{chat_user.last_name}}</h1><p>{{chat_user.phone}} · {{topic.label}}</p></div>
+      <span class="chat-status"><i></i> پنل مدیریت</span>
+    </header>
+    <div class="chat-history" id="chatHistory" aria-live="polite">
+      {% for m in chat_messages %}
+      <article class="chat-bubble {% if m.sender_type=='user' %}mine{% elif m.sender_type=='admin' %}coach{% else %}guide{% endif %}">
+        <div class="bubble-label">{% if m.sender_type=='user' %}کاربر{% elif m.sender_type=='admin' %}مدیریت / مربی{% else %}راهنمای مشاوره{% endif %}</div>
+        <p>{{m.body}}</p>
+        {% if m.image %}<a href="{{url_for('private_file',name=m.image)}}" target="_blank" rel="noopener">مشاهده تصویر پیوست</a>{% endif %}
+        <time datetime="{{m.created_at}}">{{m.created_at[:16].replace('T',' ')}}</time>
+      </article>
+      {% else %}<p class="muted">هنوز پیامی در این گفت‌وگو ثبت نشده است. می‌توانید پیام اول را ارسال کنید.</p>{% endfor %}
+    </div>
+    <form method="post" action="{{url_for('admin_chat_send',uid=chat_user.id,topic_key=topic_key)}}" enctype="multipart/form-data" class="chat-compose">
+      <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+      <label class="chat-attachment" title="افزودن تصویر">＋<input type="file" name="image" accept="image/jpeg,image/png,image/webp" aria-label="تصویر پیوست"></label>
+      <textarea name="body" rows="2" placeholder="پاسخ خود را بنویسید…" required></textarea>
+      <button class="chat-send" type="submit" aria-label="ارسال پاسخ">➤</button>
+    </form>
+    <p class="chat-footnote">تاریخچه این گفت‌وگو کامل است. پیام‌ها از این صفحه قابل حذف نیستند.</p>
+  </section>
+</main>
+{% endblock %}
+{% block body_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const history = document.getElementById('chatHistory');
+  if (history) history.scrollTop = history.scrollHeight;
+});
+</script>
+{% endblock %}

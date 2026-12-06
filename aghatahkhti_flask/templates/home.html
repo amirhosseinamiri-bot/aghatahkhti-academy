@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}آکادمی کشتی آقا تختی | باشگاه کشتی در شهر جدید مهستان و استان البرز{% endblock %}
+{% block meta_description %}آکادمی کشتی آقا تختی، باشگاه آموزش کشتی در شهر جدید مهستان، فاز یک، باشگاه ارکیده؛ ثبت‌نام شاگردان، برنامه هفتگی، مشاوره و بیمه ورزشی برای علاقه‌مندان کشتی در استان البرز.{% endblock %}
+{% block og_title %}آکادمی کشتی آقا تختی | باشگاه کشتی استان البرز{% endblock %}
+{% block content %}
+<main class="hero">
+  <p class="seo-home-intro">آموزش کشتی در مهستان و معرفی خبرها و فعالیت‌های ورزشی آکادمی در استان البرز.</p>
+  <div class="hero-background" role="img" aria-label="تصویر تاریخی غلامرضا تختی در لحظه اعلام پیروزی"></div>
+  <div class="veil" aria-hidden="true"></div>
+
+  <header class="hero-header">
+    <h1 class="hero-brand-heading"><a class="hero-brand" href="{{ url_for('home') }}">آکادمی کشتی آقا تختی</a></h1>
+
+    <div class="hero-account-area">
+      {% if is_admin %}
+      <div class="account-chip">
+        <span class="account-name">ادمین</span>
+        <a class="account-action" href="{{ url_for('admin') }}">پنل مدیریت</a>
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="account-action" type="submit">خروج</button>
+        </form>
+      </div>
+      {% elif current_user %}
+      <div class="account-chip">
+        <span class="account-name">{{ current_user.first_name }} {{ current_user.last_name }}</span>
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="account-action" type="submit">خروج</button>
+        </form>
+      </div>
+      {% else %}
+      <div class="account-stack">
+        <div class="profile-orb" aria-label="وضعیت ورود: مهمان">
+          <span class="orb-icon">♙</span>
+          <small>مهمان</small>
+        </div>
+        <div class="guest-links">
+          <a href="{{ url_for('register') }}">ثبت‌نام</a>
+          <a href="{{ url_for('login') }}">ورود</a>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <nav class="six-menu" aria-label="بخش‌های اصلی سایت">
+    <div class="menu-side menu-left">
+      <a class="tile" href="{{ url_for('tuition') }}"><span class="tile-label">شهریه</span></a>
+      <a class="tile" href="https://athlete.ifsm.ir/login" target="_blank" rel="noopener noreferrer"><span class="tile-label">بیمه ورزشی</span></a>
+      <a class="tile" href="{{ url_for('about') }}"><span class="tile-label">درباره ما</span></a>
+    </div>
+
+    <div class="hero-center-spacer" aria-hidden="true"></div>
+
+    <div class="menu-side menu-right">
+      <a class="tile" href="{{ url_for('news_page') }}"><span class="tile-label">خبرها</span></a>
+      <a class="tile" href="{{ url_for('weekly') }}"><span class="tile-label">برنامه هفتگی</span></a>
+      <a class="tile" href="{{ url_for('consult') }}"><span class="tile-label">مشاوره</span></a>
+    </div>
+  </nav>
+</main>
+{% if show_auth %}<script>location.href="{{ url_for('login') }}";</script>{% endif %}
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}مدیریت کاربران | پنل مدیریت آکادمی کشتی آقا تختی{% endblock %}
+{% block content %}
+<main class="panel wide">
+  <div class="admin-head">
+    <div><h1>مدیریت کاربران</h1><p>جست‌وجو و انتخاب حساب برای مشاهده یا مدیریت</p></div>
+    <div class="admin-inline-actions">
+      <a class="outline-btn" href="{{ url_for('admin') }}">بازگشت به پنل مدیریت</a>
+    </div>
+  </div>
+
+  <section class="admin-section">
+    <form method="get" action="{{ url_for('admin_users') }}" class="inline-form">
+      <input type="search" name="q" value="{{ search }}" placeholder="جست‌وجو بر اساس نام، نام خانوادگی، شماره یا شناسه" aria-label="جست‌وجوی کاربران">
+      <button class="mini-btn" type="submit">جست‌وجو</button>
+      {% if search %}<a class="mini-btn" href="{{ url_for('admin_users') }}">پاک‌کردن جست‌وجو</a>{% endif %}
+    </form>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>شناسه</th><th>نام و نام خانوادگی</th><th>شماره تلفن</th><th>نقش</th><th>تاریخ ثبت‌نام</th><th>عملیات</th></tr>
+        </thead>
+        <tbody>
+        {% for u in users %}
+          <tr>
+            <td>{{ u.id }}</td>
+            <td>{{ u.first_name }} {{ u.last_name }}</td>
+            <td dir="ltr">{{ u.phone }}</td>
+            <td>{{ u.role }}</td>
+            <td>{{ (u.created_at or '')[:10] or '—' }}</td>
+            <td>
+              <div class="admin-inline-actions">
+                <a class="mini-btn" href="{{ url_for('admin_user_detail',uid=u.id) }}">مدیریت حساب</a>
+                {% if u.role != 'admin' %}
+                <form method="post" action="{{ url_for('admin_user_impersonate',uid=u.id) }}" onsubmit="return confirm('محیط سایت با دسترسی این کاربر نمایش داده شود؟ نشست ادمین حفظ خواهد شد.')">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="mini-btn" type="submit">ورود به حساب کاربر</button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6">{% if search %}کاربری با این مشخصات پیدا نشد.{% else %}هنوز کاربری ثبت‌نام نکرده است.{% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">حساب‌های حذف‌شده در این فهرست نمایش داده نمی‌شوند. سوابق پرداخت و گفت‌وگوهای حساب حذف‌شده برای حفظ تاریخچه باقی می‌مانند.</p>
+  </section>
+</main>
+{% endblock %}

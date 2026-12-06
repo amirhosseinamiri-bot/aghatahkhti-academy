@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}درباره آکادمی کشتی آقا تختی | آموزش کشتی در مهستان و البرز{% endblock %}
+{% block meta_description %}با آکادمی کشتی آقا تختی در شهر جدید مهستان، فاز یک، باشگاه ارکیده آشنا شوید؛ معرفی فعالیت‌ها، هویت آموزشی و محدوده پذیرش ورزشکاران در استان البرز.{% endblock %}
+{% block og_title %}درباره آکادمی کشتی آقا تختی{% endblock %}
+{% block content %}
+<main class="editorial-shell about-shell">
+  <header class="about-hero">
+    <div class="about-hero-copy"><span class="editorial-eyebrow">هویت و مسیر آکادمی</span><h1>درباره آکادمی کشتی آقا تختی</h1>
+      <p>آموزش و تمرین کشتی در شهر جدید مهستان، استان البرز</p>
+      <div class="about-location"><span>محل فعالیت</span><strong>{{site_settings.address or 'استان البرز، شهر جدید مهستان، فاز یک، باشگاه ارکیده'}}</strong></div>
+      <a class="editorial-button" href="{{url_for('register')}}">شروع ثبت‌نام <span>←</span></a>
+    </div>
+    <div class="about-hero-art" role="img" aria-label="فضای ورزشی آکادمی کشتی"><span>TAKHTI</span></div>
+  </header>
+  <section class="about-blocks">
+    {% for b in blocks %}
+    <article class="about-editorial-block kind-{{b.kind}}">
+      <div class="about-block-index">{{'%02d'|format(loop.index)}}</div>
+      <div><span class="editorial-eyebrow">{% if b.kind=='coach' %}کادر آموزشی{% elif b.kind=='achievement' %}دستاوردها{% else %}آکادمی{% endif %}</span><h2>{{b.caption}}</h2><p>{{b.body}}</p></div>
+    </article>
+    {% else %}
+    <p class="empty-editorial">اطلاعات معرفی آکادمی در حال تکمیل است.</p>
+    {% endfor %}
+  </section>
+  <section class="about-coverage">
+    <div><span class="editorial-eyebrow">ارتباط با آکادمی</span><h2>برای آگاهی از شرایط تمرین و ثبت‌نام</h2><p>برای دریافت اطلاعات بیشتر درباره زمان‌بندی و شرایط حضور، با آکادمی تماس بگیرید.</p></div>
+    <a class="editorial-button" href="{{url_for('contact')}}">تماس با ما ←</a>
+  </section>
+</main>
+{% endblock %}

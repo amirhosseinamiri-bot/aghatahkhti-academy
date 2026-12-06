@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}آکادمی کشتی آقا تختی | باشگاه کشتی در مهستان، استان البرز{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}آکادمی کشتی آقا تختی؛ آموزش و تمرین کشتی در شهر جدید مهستان، فاز یک، باشگاه ارکیده، استان البرز. مشاوره غذایی و بدنسازی و پذیرش علاقه‌مندان از شهرهای استان البرز.{% endblock %}">
+  <meta name="theme-color" content="#07111f">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}آکادمی کشتی آقا تختی{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}باشگاه کشتی آقا تختی در شهر جدید مهستان، استان البرز؛ آموزش کشتی، مشاوره ورزشی و ارتباط با مربی.{% endblock %}">
+  <meta property="og:image" content="{% block og_image %}{{ url_for('static', filename='takhti-victory-background.webp', _external=True) }}{% endblock %}">
+  <meta name="twitter:title" content="{% block twitter_title %}آکادمی کشتی آقا تختی{% endblock %}">
+  <meta name="twitter:description" content="{% block twitter_description %}باشگاه کشتی آقا تختی در شهر جدید مهستان، استان البرز.{% endblock %}">
+  <meta name="twitter:image" content="{% block twitter_image %}{{ url_for('static', filename='takhti-victory-background.webp', _external=True) }}{% endblock %}">
+  {% set canonical_value = canonical_override if canonical_override is defined else canonical_url %}
+  {% if canonical_value %}<link rel="canonical" href="{{ canonical_value }}"><meta property="og:url" content="{{ canonical_value }}">{% endif %}
+  {% if published %}<meta property="article:published_time" content="{{ published }}">{% endif %}
+  {% if modified %}<meta property="article:modified_time" content="{{ modified }}">{% endif %}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="robots" content="{% if preview|default(false) or private_article|default(false) or request.endpoint in ['admin','admin_login','admin_chat','admin_news_edit','admin_news_preview','admin_users','admin_user_detail','login','register','weekly','tuition','consult_chat','private_file','news_image'] %}noindex,nofollow{% else %}index,follow{% endif %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% if request.endpoint in ['about','news_page','news_detail','admin','admin_news_edit','admin_news_preview','home'] %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='editorial.css') }}">
+  {% endif %}
+  {% if request.endpoint not in ['admin','admin_login','admin_chat','admin_users','admin_user_detail','login','register','consult_chat'] %}
+  <script type="application/ld+json">{{ local_business_schema|tojson }}</script>
+  {% endif %}
+  {% if article_schema %}<script type="application/ld+json">{{ article_schema|tojson }}</script>{% endif %}
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="{% if request.endpoint == 'home' %}home-page{% endif %}">
+  {% if request.endpoint != 'home' %}
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('home') }}">آکادمی کشتی آقا تختی</a>
+    <div class="user-pill">
+      {% if is_admin %}ادمین
+      {% elif current_user %}{{ current_user.first_name }} {{ current_user.last_name }}
+      {% else %}مهمان{% endif %}
+      {% if current_user and is_student %}<b class="tick">✓</b>{% endif %}
+    </div>
+  </header>
+  {% endif %}
+  {% if admin_impersonating %}
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px auto;padding:10px 16px;max-width:1180px;border:1px solid #d6a64a;border-radius:12px;background:#fff8e8;color:#5b4517">
+    <span>در حال مشاهده حساب کاربر: <b>{{ current_user.first_name ~ ' ' ~ current_user.last_name if current_user else 'حساب کاربر' }}</b></span>
+    <form method="post" action="{{ url_for('admin_return_to_admin') }}" style="margin:0">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="outline-btn" type="submit">بازگشت به پنل مدیریت</button>
+    </form>
+  </div>
+  {% endif %}
+  {% with items = get_flashed_messages(with_categories=true) %}
+    {% if items %}
+    <div class="flashes">
+      {% for cat, msg in items %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <section class="footer-brand">
+        <strong>آکادمی کشتی آقا تختی</strong>
+        <p>آموزش و تمرین کشتی در شهر جدید مهستان، استان البرز؛ با تمرکز بر یادگیری اصولی، آمادگی جسمانی و پیشرفت ورزشی.</p>
+      </section>
+      <nav class="footer-links" aria-label="دسترسی سریع">
+        <h2>دسترسی سریع</h2>
+        <a href="{{ url_for('home') }}">صفحه اصلی</a>
+        <a href="{{ url_for('about') }}">درباره آکادمی</a>
+        <a href="{{ url_for('news_page') }}">اخبار کشتی</a>
+        <a href="{{ url_for('consult') }}">مشاوره ورزشی</a>
+        <a href="{{ url_for('contact') }}">تماس با ما</a>
+      </nav>
+      <section class="footer-contact">
+        <h2>نشانی و تماس</h2>
+        <p>استان البرز، شهر جدید مهستان، فاز یک، باشگاه ارکیده</p>
+        {% if public_contact_phone %}<a class="footer-phone" href="tel:{{ public_contact_phone }}" dir="ltr">{{ public_contact_phone }}</a>{% endif %}
+        {% if public_contact_name %}<small>{{ public_contact_name }}</small>{% endif %}
+      </section>
+      <section class="footer-team">
+        <h2>کادر آکادمی</h2>
+        <p>مربی: {{ coach_name }}</p>
+        <p>طراحی و توسعه وب‌سایت: {{ designer_name }}</p>
+        {% if designer_phone %}<a href="tel:{{ designer_phone }}" dir="ltr">{{ designer_phone }}</a>{% endif %}
+      </section>
+    </div>
+    <div class="footer-bottom">
+      <span>© {{ current_year }} آکادمی کشتی آقا تختی — تمامی حقوق محفوظ است.</span>
+      <span>باشگاه کشتی در شهر جدید مهستان، استان البرز</span>
+    </div>
+  </footer>
+  {% block body_scripts %}{% endblock %}
+</body>
+</html>

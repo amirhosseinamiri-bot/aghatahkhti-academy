@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% block title %}مدیریت حساب {{ user.first_name }} {{ user.last_name }} | پنل مدیریت{% endblock %}
+{% block content %}
+<main class="panel wide">
+  <div class="admin-head">
+    <div><h1>مدیریت حساب کاربر</h1><p>{{ user.first_name }} {{ user.last_name }} · شناسه {{ user.id }}</p></div>
+    <a class="outline-btn" href="{{ url_for('admin_users') }}">بازگشت به فهرست کاربران</a>
+  </div>
+
+  <section class="admin-section">
+    <h2>اطلاعات حساب</h2>
+    <div class="message">
+      <p><b>شماره تلفن:</b> <span dir="ltr">{{ user.phone }}</span></p>
+      <p><b>نقش:</b> {{ user.role }}</p>
+      <p><b>اعتبار شهریه تا:</b> {{ user.tuition_until or 'ثبت نشده' }}</p>
+      <p><b>دسترسی برنامه هفتگی:</b> {{ 'فعال' if user.weekly_access else 'غیرفعال' }}</p>
+      <p><b>وضعیت بیمه:</b> {{ 'تأییدشده' if user.insurance_verified else 'تأییدنشده' }}</p>
+      <p><b>تاریخ ثبت‌نام:</b> {{ user.created_at or '—' }}</p>
+      <p><b>آخرین بازدید:</b> {{ user.last_seen or '—' }}</p>
+    </div>
+    <p class="muted">نقش حساب به‌صورت خودکار بر اساس تاریخ اعتبار شهریه تعیین می‌شود. حساب مدیریتی از این بخش قابل ویرایش نیست.</p>
+  </section>
+
+  <section class="admin-section">
+    <h2>ویرایش اطلاعات حساب</h2>
+    {% if protected_account %}
+      <p class="muted">حساب مدیریتی محافظت شده است و از این بخش ویرایش نمی‌شود.</p>
+    {% else %}
+    <form method="post" action="{{ url_for('admin_user_update',uid=user.id) }}" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>نام<input name="first_name" value="{{ user.first_name }}" required maxlength="100"></label>
+      <label>نام خانوادگی<input name="last_name" value="{{ user.last_name }}" required maxlength="100"></label>
+      <label>شماره تلفن<input name="phone" value="{{ user.phone }}" inputmode="tel" dir="ltr" required></label>
+      <label>اعتبار شهریه تا<input type="date" name="tuition_until" value="{{ user.tuition_until or '' }}"></label>
+      <label class="checkline"><input type="checkbox" name="weekly_access" value="1" {% if user.weekly_access %}checked{% endif %}> دسترسی برنامه هفتگی فعال باشد</label>
+      <label class="checkline"><input type="checkbox" name="insurance_verified" value="1" {% if user.insurance_verified %}checked{% endif %}> وضعیت بیمه تأیید شود</label>
+      <button class="gold-btn" type="submit">ذخیره اطلاعات حساب</button>
+    </form>
+    {% endif %}
+  </section>
+
+  <section class="admin-section">
+    <h2>بازیابی و تغییر رمز عبور</h2>
+    <p class="muted">رمز فعلی قابل مشاهده نیست. رمز جدید با همان روش هش امن ثبت‌نام ذخیره می‌شود.</p>
+    {% if protected_account %}
+      <p class="muted">بازیابی رمز حساب مدیریتی از این بخش مجاز نیست.</p>
+    {% else %}
+    <form method="post" action="{{ url_for('admin_user_password_reset',uid=user.id) }}" class="stack password-policy-form" id="user-password-reset-form" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>رمز جدید<input id="user-new-password" type="password" name="new_password" autocomplete="new-password" required></label>
+      <ul class="password-rules" aria-live="polite">
+        <li class="is-invalid" data-password-rule="letter">استفاده از حروف انگلیسی (A-Z)</li>
+        <li class="is-invalid" data-password-rule="symbol">استفاده از حداقل یک کاراکتر ویژه (!@#$%&amp;*)</li>
+        <li class="is-invalid" data-password-rule="length">حداقل ۸ نویسه</li>
+      </ul>
+      <label>تکرار رمز جدید<input id="user-confirm-password" type="password" name="confirm_password" autocomplete="new-password" required></label>
+      <p id="user-password-match" class="muted" aria-live="polite"></p>
+      <button class="gold-btn" id="user-password-submit" type="submit" disabled>ذخیره رمز جدید</button>
+    </form>
+    {% endif %}
+  </section>
+
+  <section class="admin-section">
+    <h2>ورود به حساب کاربر</h2>
+    <p class="muted">نشست اصلی مدیر حفظ می‌شود. در حالت مشاهده حساب، عملیات مدیریتی غیرفعال است و نوار بازگشت در صفحات سایت نمایش داده می‌شود.</p>
+    {% if protected_account %}
+      <p class="muted">این حساب مدیریتی محافظت شده است و ورود موقت به آن مجاز نیست.</p>
+    {% else %}
+      <form method="post" action="{{ url_for('admin_user_impersonate',uid=user.id) }}" onsubmit="return confirm('محیط سایت با دسترسی این کاربر نمایش داده شود؟ نشست ادمین حفظ خواهد شد.')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="outline-btn" type="submit">ورود به حساب کاربر</button>
+      </form>
+    {% endif %}
+  </section>
+
+  <section class="admin-section">
+    <h2>حذف حساب کاربر</h2>
+    <p class="muted">برای جلوگیری از حذف ناخواسته سوابق، حساب غیرفعال و اطلاعات هویتی آن ناشناس‌سازی می‌شود؛ سوابق پرداخت و گفت‌وگوها باقی می‌مانند.</p>
+    {% if protected_account %}
+      <p class="muted">حساب مدیریتی محافظت شده است و قابل حذف نیست.</p>
+    {% else %}
+      <form method="post" action="{{ url_for('admin_user_delete',uid=user.id) }}" onsubmit="return confirm('آیا از حذف این حساب مطمئن هستید؟ ورود حساب قطع و اطلاعات هویتی ناشناس می‌شود؛ سوابق پرداخت و گفت‌وگوها حفظ خواهند شد.')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="danger-btn" type="submit">حذف حساب</button>
+      </form>
+    {% endif %}
+  </section>
+</main>
+
+<style>
+.password-rules{list-style:none;padding:0;margin:-.35rem 0 .4rem;font-size:.88rem}
+.password-rules li{margin:.22rem 0}
+.password-rules li::before{display:inline-block;width:1.35rem;font-weight:700}
+.password-rules li.is-invalid{color:#b42318}
+.password-rules li.is-invalid::before{content:'×'}
+.password-rules li.is-valid{color:#16803c;font-weight:600}
+.password-rules li.is-valid::before{content:'✓'}
+.password-policy-form button:disabled{opacity:.55;cursor:not-allowed}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const form=document.getElementById('user-password-reset-form');
+  if (!form) return;
+  const password=form.querySelector('#user-new-password');
+  const confirmPassword=form.querySelector('#user-confirm-password');
+  const submitButton=form.querySelector('#user-password-submit');
+  const matchMessage=form.querySelector('#user-password-match');
+  let policyValid=false;
+
+  function updatePasswordPolicy() {
+    const value=password.value;
+    const checks={
+      letter:/[A-Za-z]/.test(value),
+      symbol:/[!@#$%&*]/.test(value),
+      length:Array.from(value).length>=8
+    };
+    Object.keys(checks).forEach(function(key){
+      const item=form.querySelector('[data-password-rule="'+key+'"]');
+      if(item){
+        item.classList.toggle('is-valid',checks[key]);
+        item.classList.toggle('is-invalid',!checks[key]);
+      }
+    });
+    policyValid=checks.length && checks.letter && checks.symbol;
+    const matches=confirmPassword.value.length>0 && value===confirmPassword.value;
+    matchMessage.textContent=confirmPassword.value && !matches ? 'تکرار رمز جدید با رمز واردشده یکسان نیست.' : '';
+    submitButton.disabled=!(policyValid && matches);
+  }
+  password.addEventListener('input',updatePasswordPolicy);
+  confirmPassword.addEventListener('input',updatePasswordPolicy);
+  updatePasswordPolicy();
+  form.addEventListener('submit',function(event){
+    updatePasswordPolicy();
+    if(!(policyValid && password.value===confirmPassword.value && confirmPassword.value)){
+      event.preventDefault();
+      matchMessage.textContent='رمز جدید باید هر سه شرط را داشته باشد و تکرار آن یکسان باشد.';
+    }
+  });
+});
+</script>
+{% endblock %}
